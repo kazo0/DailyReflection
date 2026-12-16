@@ -142,7 +142,8 @@ jobs:
       - name: Verify profile-guided AOT
         run: |
           set -euo pipefail
-          config="$(ls DailyReflection/bin/Release/net10.0-browserwasm/publish/wwwroot/package_*/uno-config.js)"
+          # Uno.Wasm.Bootstrap 10 (Uno 7) writes it at the wwwroot root, not under package_<hash>/.
+          config=DailyReflection/bin/Release/net10.0-browserwasm/publish/wwwroot/uno-config.js
           grep -F 'UNO_BOOTSTRAP_MONO_RUNTIME_MODE"] = "InterpreterAndAOT"' "$config"
           grep -F 'UNO_BOOTSTRAP_MONO_PROFILED_AOT"] = "True"' "$config"
           compiled="$(find DailyReflection/obj/Release/net10.0-browserwasm/wasm/for-publish -name '*.dll.bc' | wc -l)"
