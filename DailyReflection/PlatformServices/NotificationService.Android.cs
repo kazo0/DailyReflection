@@ -185,10 +185,9 @@ public partial class NotificationService : INotificationService
 
 	private async Task ShowNotificationSettingsAndWaitForReturnAsync(Activity activity)
 	{
-		var app = Microsoft.UI.Xaml.Application.Current;
 		var resumed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var enteredBackground = false;
-		void OnEnteredBackground(object sender, Windows.ApplicationModel.EnteredBackgroundEventArgs args) => enteredBackground = true;
+		void OnEnteredBackground(object? sender, Windows.ApplicationModel.EnteredBackgroundEventArgs args) => enteredBackground = true;
 		void OnResuming(object? sender, object args)
 		{
 			if (enteredBackground)
@@ -200,8 +199,8 @@ public partial class NotificationService : INotificationService
 		// Subscribe before launching Settings, and ignore any pending resume from
 		// the permission dialog. Only returning after leaving the app completes
 		// this request; TryScheduleDailyNotification then checks the OS again.
-		app.EnteredBackground += OnEnteredBackground;
-		app.Resuming += OnResuming;
+		Windows.ApplicationModel.Core.CoreApplication.EnteredBackground += OnEnteredBackground;
+		Windows.ApplicationModel.Core.CoreApplication.Resuming += OnResuming;
 		try
 		{
 			activity.RunOnUiThread(() =>
@@ -219,8 +218,8 @@ public partial class NotificationService : INotificationService
 		}
 		finally
 		{
-			app.EnteredBackground -= OnEnteredBackground;
-			app.Resuming -= OnResuming;
+			Windows.ApplicationModel.Core.CoreApplication.EnteredBackground -= OnEnteredBackground;
+			Windows.ApplicationModel.Core.CoreApplication.Resuming -= OnResuming;
 		}
 	}
 

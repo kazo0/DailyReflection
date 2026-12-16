@@ -45,7 +45,6 @@
       https://aka.platform.uno/singleproject-features
     -->
     <UnoFeatures>
-      SkiaRenderer;
       Hosting;
       Toolkit;
       Material;
@@ -61,7 +60,8 @@
   </PropertyGroup>
 
   <!--
-    Spec 009 — Android min SDK pinned to match the Xamarin original (21).
+    Spec 009 — Android min SDK: the Xamarin original was 21; Uno 7.0 raised the floor to 24,
+    which AndroidManifest.xml now matches (the SDK fails the build with XA1036 on a mismatch).
     Runtime targetSdkVersion is set to 36 in AndroidManifest.xml (bumped from
     the Xamarin-era 33 to match the .NET 10 Android build SDK and satisfy the
     Play Store target-API requirement for updates); we intentionally do *not*
@@ -185,7 +185,7 @@
   -->
   <PropertyGroup>
     <UnoSplashScreenFile>Assets\Splash\splash_logo.svg</UnoSplashScreenFile>
-    <UnoSplashScreenColor>#1976D2</UnoSplashScreenColor>
+    <UnoSplashScreenBackgroundColor>#1976D2</UnoSplashScreenBackgroundColor>
     <UnoSplashScreenBaseSize>143,143</UnoSplashScreenBaseSize>
   </PropertyGroup>
 
@@ -248,9 +248,6 @@
     <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.ios" ExcludeAssets="all" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
-    <!-- The Material theme's font. Uno.Material references it transitively at its own version;
-         a direct reference makes UnoFontsVersion (Directory.Packages.props) the one that applies. -->
-    <PackageReference Include="Uno.Fonts.Roboto" />
   </ItemGroup>
 
   <ItemGroup>
