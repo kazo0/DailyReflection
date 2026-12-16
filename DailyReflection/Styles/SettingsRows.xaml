@@ -159,10 +159,10 @@
 							<Border x:Name="PopupBorder"
 									Background="Transparent">
 								<uuxc:ElevatedView Background="{ThemeResource ComboBoxDropDownBackground}"
-													  CornerRadius="12"
-													  Elevation="6"
-													  ShadowColor="#33000000"
-													  Margin="0,0,0,8">
+												   CornerRadius="12"
+												   Elevation="6"
+												   ShadowColor="#33000000"
+												   Margin="0,0,0,8">
 									<Border BorderBrush="{ThemeResource OnSurfaceLowBrush}"
 											BorderThickness="1"
 											CornerRadius="12">
