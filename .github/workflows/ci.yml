@@ -296,7 +296,7 @@ jobs:
 
   build-ios:
     name: Build iOS (simulator)
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       TargetFrameworkOverride: ios
@@ -316,14 +316,13 @@ jobs:
           restore-keys: nuget-${{ runner.os }}-
 
       # The iOS workload (installed below) requires a matching Xcode, and the runner
-      # image's default selection lags
-      # behind it (.NET for iOS 26.5.10301 needs Xcode 26.6; macos-26 defaults to
-      # 26.5 with 26.6 also installed). Select the newest to keep the two in step.
+      # image's default selection can lag behind the newest installed Xcode. Select
+      # the newest to keep the two in step.
       #
       # '-type d' matters: the image ships each Xcode as a real bundle plus version
-      # alias symlinks (Xcode_26.6.app + Xcode_26.6.0.app), and selecting the symlink
-      # breaks SDK resolution — actool then fails with "MacOSX.sdk cannot be located"
-      # (actions/runner-images#13743). Version-sorting also ranks the alias first.
+      # alias symlinks (e.g. Xcode_27.0.app + Xcode_27.0.0.app), and selecting the
+      # symlink breaks SDK resolution — actool then fails with "MacOSX.sdk cannot be
+      # located" (actions/runner-images#13743). Version-sorting also ranks the alias first.
       - name: Select the newest installed Xcode
         run: |
           set -euo pipefail
@@ -340,14 +339,8 @@ jobs:
           echo "::error::No Xcode with a usable macOS SDK found"
           exit 1
 
-      # Pinned: workload set 10.0.401.1 brought .NET for iOS 27.0, which refuses to
-      # build without Xcode 27, and the macos-26 image's newest is 26.6. 10.0.401
-      # (.NET for iOS 26.x) is the last set that builds with it. Unpin once the image
-      # ships Xcode 27 — and keep alpha.yml, ci.yml and release.yml in step. A set
-      # belongs to one SDK band, so this also breaks if setup-dotnet's 10.0.x moves
-      # past 10.0.4xx.
       - name: Install iOS workload
-        run: dotnet workload install ios --version 10.0.401
+        run: dotnet workload install ios
 
       - name: Build head for iOS simulator
         if: env.RELEASE_BUILD != 'true'
