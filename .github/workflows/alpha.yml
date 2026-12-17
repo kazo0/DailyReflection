@@ -152,8 +152,12 @@ jobs:
           echo "::error::No Xcode with a usable macOS SDK found"
           exit 1
 
+      # Pinned: workload set 10.0.405.2 brought .NET for iOS 27.3, which refuses to
+      # build without Xcode 27.3, while the xcode-27 image's newest is 27.2. 10.0.405.1
+      # (.NET for iOS 27.2) is the last set that builds with it. Unpin once the image
+      # ships Xcode 27.3 — and keep alpha.yml, ci.yml and release.yml in step.
       - name: Install iOS workload
-        run: dotnet workload install ios
+        run: dotnet workload install ios --version 10.0.405.1
 
       - name: Import distribution certificate
         uses: apple-actions/import-codesign-certs@v7
