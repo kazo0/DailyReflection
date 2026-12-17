@@ -9,6 +9,7 @@ using DailyReflection.Views;
 using Microsoft.Extensions.Configuration;
 using System.Diagnostics.CodeAnalysis;
 using Uno.Extensions.Reactive.Messaging;
+using Windows.ApplicationModel.Core;
 
 namespace DailyReflection;
 
@@ -73,7 +74,11 @@ public partial class App : Application
 		//MainWindow.UseStudio();
 #endif
 
-		Host = await builder.NavigateAsync<MainPage>();
+		// Extensions 8 needs a ContentControl shell for NavigateAsync<TShell>(); on Uno 7 Page
+		// isn't one, so navigation starts on the window with MainPage as the "Main" route.
+		Host = await builder.Window.InitializeNavigationAsync(
+			() => Task.FromResult(builder.Build()),
+			initialRoute: "Main");
 
 		// Spec 011 §G — fail loudly when appsettings.json is missing or the
 		// database key isn't populated, instead of silently defaulting and
@@ -100,7 +105,7 @@ public partial class App : Application
 
 		// Notification permission can be revoked in system settings while the app
 		// is in the background; reconcile the reminder setting on every return.
-		Resuming += OnResuming;
+		CoreApplication.Resuming += OnResuming;
 	}
 
 	private async void OnResuming(object? sender, object e)

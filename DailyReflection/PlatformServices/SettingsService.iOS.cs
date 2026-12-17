@@ -51,7 +51,8 @@ public partial class SettingsService
 	}
 
 	// Xamarin.Essentials stored bools and ints as NSNumber. The standard defaults
-	// also hold this app's own LocalSettings, which Uno writes as strings
+	// can also hold LocalSettings from pre-7.0 Uno builds (until Main.iOS.cs moves
+	// them to the UnoApplicationData suite), which Uno wrote as strings
 	// ("System.Boolean:True"), and BoolForKey / IntForKey read those as false / 0,
 	// so only a real NSNumber counts as a legacy value.
 	private void ImportBool(NSUserDefaults defaults, string key)
