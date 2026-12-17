@@ -320,13 +320,15 @@ jobs:
       # the newest to keep the two in step.
       #
       # '-type d' matters: the image ships each Xcode as a real bundle plus version
-      # alias symlinks (e.g. Xcode_27.0.app + Xcode_27.0.0.app), and selecting the
+      # alias symlinks (e.g. Xcode_27.2.app + Xcode_27.2.0.app), and selecting the
       # symlink breaks SDK resolution — actool then fails with "MacOSX.sdk cannot be
       # located" (actions/runner-images#13743). Version-sorting also ranks the alias first.
+      # Skip beta/RC bundles so builds stay on stable Xcode releases (and don't race
+      # mid-rollout runner images where only some VMs have the RC).
       - name: Select the newest installed Xcode
         run: |
           set -euo pipefail
-          for xcode in $(find /Applications -maxdepth 1 -type d -name 'Xcode_*.app' | sort -Vr); do
+          for xcode in $(find /Applications -maxdepth 1 -type d -name 'Xcode_*.app' ! -name '*_beta*' ! -name '*_Release_Candidate*' | sort -Vr); do
             if [ -d "$xcode/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk" ]; then
               echo "Selecting $xcode"
               sudo xcode-select -s "$xcode"

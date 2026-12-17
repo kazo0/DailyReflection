@@ -139,7 +139,7 @@ jobs:
       - name: Select the newest installed Xcode
         run: |
           set -euo pipefail
-          for xcode in $(find /Applications -maxdepth 1 -type d -name 'Xcode_*.app' | sort -Vr); do
+          for xcode in $(find /Applications -maxdepth 1 -type d -name 'Xcode_*.app' ! -name '*_beta*' ! -name '*_Release_Candidate*' | sort -Vr); do
             if [ -d "$xcode/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk" ]; then
               echo "Selecting $xcode"
               sudo xcode-select -s "$xcode"
