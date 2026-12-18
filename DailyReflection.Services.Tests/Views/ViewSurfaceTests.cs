@@ -3,6 +3,7 @@ using NUnit.Framework;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace DailyReflection.Services.Tests.Views;
 
@@ -215,5 +216,30 @@ public class ViewSurfaceTests
 			"FeedView must declare a NoneTemplate for the no-entry (error) state.");
 		Assert.That(xaml, Does.Contain("<mvux:FeedView.ErrorTemplate>"),
 			"FeedView must declare an ErrorTemplate for the failure state.");
+	}
+
+	[Test]
+	public void PickerFlyouts_opt_both_picker_hosts_into_tapped_item_selection()
+	{
+		// Issue 78 / Spec 006 §I — both flyout presenter hosts (the Sober Date and
+		// the notification time pickers) opt into tapped-item selection, and nothing
+		// else does. Parsed structurally, so formatting and attribute order are free.
+		var doc = XDocument.Load(Path.Combine(ViewsDir, "..", "Styles", "PickerFlyouts.xaml"));
+		XNamespace presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+		XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
+		var optIn = XName.Get("PickerEx.SelectTappedItem", "using:DailyReflection.Converters");
+
+		var hosts = doc.Descendants()
+			.Where(e => (string?)e.Attribute(xaml + "Name") == "PickerHostGrid")
+			.ToList();
+
+		Assert.That(
+			hosts.Select(h => (string?)h.Ancestors(presentation + "ControlTemplate").First().Attribute("TargetType")),
+			Is.EquivalentTo(new[] { "TimePickerFlyoutPresenter", "DatePickerFlyoutPresenter" }),
+			"Exactly the time and date presenter templates declare a PickerHostGrid.");
+		Assert.That(hosts.Select(h => (string?)h.Attribute(optIn)), Is.All.EqualTo("True"),
+			"Each presenter's PickerHostGrid opts into tapped-item selection.");
+		Assert.That(doc.Descendants().Count(e => e.Attribute(optIn) is not null), Is.EqualTo(2),
+			"Only the two presenter hosts opt in.");
 	}
 }

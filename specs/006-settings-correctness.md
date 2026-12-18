@@ -199,6 +199,45 @@ Delete the `<converters:PluralityConverter x:Key="YearsPluralityConverter">` fro
 
 The three `*_Tapped` handlers are kept (they're the simplest way to toggle visibility on a hidden picker). No change. The 🟡 row is informational only.
 
+### I. Picker early-OK race ([#78](https://github.com/kazo0/DailyReflection/issues/78))
+
+On v4.0.42, tapping a different item in a picker column and pressing OK while the column was still scrolling kept the old or an intermediate value. Both presenter templates in `Styles/PickerFlyouts.xaml` now set `converters:PickerEx.SelectTappedItem="True"` on their `PickerHostGrid` (helper in `Converters/PickerEx.cs`). A tap on a column item selects it at once through the item's public selection automation pattern. Press, drag, keyboard and screen-reader input stay with the control, and nothing is saved until OK. `ViewSurfaceTests.PickerFlyouts_opt_both_picker_hosts_into_tapped_item_selection` pins the two opt-ins. The cases below are manual.
+
+Procedure (each row is an independent trial):
+
+1. Before every trial, reset to the row's exact Start (settle the columns, OK) and close the flyout.
+2. Open the flyout, tap the listed visible item once in ONE column only (never tap a second column before OK in these trials), then press OK about 45 ms later (rapid).
+3. Check the saved value equals Expected, reopen the flyout, check it opens on Expected, then Cancel.
+4. Reset to the same Start, repeat the identical tap and wait 1.2 s before OK (settled control). Both runs must give the same Expected.
+
+Sober Date's maximum is today, so starts are in the past. Notification Time appears only where notifications are supported (Android, iOS, Windows) and is enabled only while Daily Notifications is on. On Linux/macOS desktop and WebAssembly use the notification fixture (support simulated, scheduling stubbed): it exercises the picker and the saved time only and cannot demonstrate native notification delivery.
+
+| # | Picker | Start | Tap (one column, then OK) | Expected (rapid and settled) |
+|---|---|---|---|---|
+| I1 | Sober Date | December 18, 2020 | year 2017 | December 18, 2017 |
+| I2 | Sober Date | December 18, 2020 | month September | September 18, 2020 |
+| I3 | Sober Date | December 18, 2020 | day 15 | December 15, 2020 |
+| I4 | Sober Date, wraparound | December 18, 2020 | month January (the item after December) | January 18, 2020 |
+| I5 | Notification Time, 12-hour | 3:10 AM | hour 6 | 6:10 AM |
+| I6 | Notification Time | 3:10 AM | minute 13 | 3:13 AM |
+| I7 | Notification Time | 3:10 AM | PM | 3:10 PM |
+| I8 | Notification Time, wraparound | 3:58 AM | minute 01 (after 59, 00) | 3:01 AM |
+
+Additional cases (same reset rule):
+
+| # | Case | Steps | Expected |
+|---|---|---|---|
+| I9 | Rapid multi-column date | From December 18, 2020 tap 2017, September, 15 in quick succession and OK about 45 ms after the last tap. Settled control: 1.2 s after each tap. | September 15, 2017 in both runs |
+| I10 | Rapid multi-column time | From 3:10 AM tap hour 6, minute 13, PM the same way. | 6:13 PM in both runs |
+| I11 | Cancel | Tap 2017 from December 18, 2020, or hour 6 from 3:10 AM, then Cancel, rapid and settled. | Unchanged December 18, 2020 / 3:10 AM, and reopening shows the start |
+| I12 | Dismiss / relaunch | Tap 2017, then light-dismiss (scrim tap, Escape or Android Back), which leaves December 18, 2020. Then run I1, quit and relaunch. | Sober Date and the Sober Time tab show December 18, 2017 |
+| I13 | Keyboard | Change a column with the arrow keys and confirm as on the pre-fix build. | The value arrowed to is saved, same behaviour as the pre-fix build (the helper reacts only to pointer taps) |
+| I14 | Screen reader | Narrator / TalkBack / VoiceOver: items announce and select as before. Select 2017 with the screen reader, then OK. | December 18, 2017 |
+| I15 | Scroll / drag | Drag or fling the year column to 2017 without tapping, let it settle, OK. Also start a drag on an item and check the press alone selects nothing. | December 18, 2017, and columns scroll and fling as before |
+| I16 | Reflection page | Reflection tab date button (month/day flyout, same template), from December 18 of the current year: tap day 15, OK about 45 ms later, plus the settled control. | The December 15 reading in both runs |
+
+The picker flyouts and both pages must look identical to the pre-fix build at phone and desktop widths in light and dark themes.
+
 ## Risks & open questions
 
 1. **`PageBase<TViewModel>` and XAML.** Generic page base classes complicate XAML compilation. The fix is to use a non‑generic `PageBase` that exposes a `ViewModel` property as `object` and have the derived page cast in code‑behind. Verify which approach Uno's XAML compiler prefers; the current scaffolding might require the generic to be unwrapped via a non‑generic intermediate class (`SettingsPage : PageBase`, with `SettingsPage` exposing a typed `ViewModel`).
