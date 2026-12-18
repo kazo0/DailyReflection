@@ -71,7 +71,7 @@ public partial class App : Application
 		MainWindow.SetWindowIcon();
 
 #if DEBUG
-		//MainWindow.UseStudio();
+		MainWindow.UseStudio();
 #endif
 
 		// Extensions 8 needs a ContentControl shell for NavigateAsync<TShell>(); on Uno 7 Page
