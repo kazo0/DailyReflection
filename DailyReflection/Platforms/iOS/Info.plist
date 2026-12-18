@@ -72,5 +72,26 @@
 		-->
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
+
+		<!--
+			iOS 27 SDK requires UIApplicationSceneManifest (MT7199). Naming no
+			UISceneDelegateClassName lets UnoUIApplicationDelegate assign
+			UnoUISceneDelegate automatically.
+		-->
+		<key>UIApplicationSceneManifest</key>
+		<dict>
+			<key>UIApplicationSupportsMultipleScenes</key>
+			<false/>
+			<key>UISceneConfigurations</key>
+			<dict>
+				<key>UIWindowSceneSessionRoleApplication</key>
+				<array>
+					<dict>
+						<key>UISceneConfigurationName</key>
+						<string>Default Configuration</string>
+					</dict>
+				</array>
+			</dict>
+		</dict>
 	</dict>
 </plist>
